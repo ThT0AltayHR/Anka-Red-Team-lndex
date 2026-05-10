@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="referrer" content="no-referrer">
+    
+    <title>Hacked By TurkHackTeam | SYSTEM OVERRIDDEN</title>
+    <link rel="icon" type="image/png" href="https://i.hizliresim.com/9x1hxd2.png">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { height: 100%; background-color: #030000; color: #ffffff; font-family: 'Share Tech Mono', monospace; overflow: hidden; user-select: none; cursor: crosshair; }
+        .scanlines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); background-size: 100% 3px, 3px 100%; z-index: 10; pointer-events: none; animation: flicker 0.15s infinite; }
+        @keyframes flicker { 0% { opacity: 0.95; } 50% { opacity: 0.85; } 100% { opacity: 0.95; } }
+        .vignette { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, transparent 10%, #000000 95%); z-index: 8; pointer-events: none; box-shadow: inset 0 0 200px rgba(255,0,0,0.2); }
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        #matrixCanvas { z-index: 1; opacity: 0.5; }
+        #networkCanvas { z-index: 2; }
+        .container { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; position: relative; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 2s ease-in; }
+        .hud-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 40px; }
+        .hud-circle { position: absolute; border-radius: 50%; border: 2px solid transparent; pointer-events: none; }
+        .hud-1 { width: 320px; height: 320px; border-top: 3px solid rgba(255, 0, 60, 0.9); border-bottom: 3px solid rgba(255, 0, 60, 0.2); animation: spin 5s linear infinite; box-shadow: 0 0 20px rgba(255,0,0,0.5); }
+        .hud-2 { width: 360px; height: 360px; border-left: 2px dashed rgba(255, 50, 50, 0.8); border-right: 2px dashed rgba(255, 50, 50, 0.8); animation: spin-reverse 8s linear infinite; }
+        .hud-3 { width: 280px; height: 280px; border: 1px dotted rgba(255, 0, 0, 0.7); animation: pulse-ring 1.5s infinite alternate; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes spin-reverse { 100% { transform: rotate(-360deg); } }
+        @keyframes pulse-ring { 0% { transform: scale(0.95); opacity: 0.5; } 100% { transform: scale(1.05); opacity: 1; } }
+        .logo { width: 220px; z-index: 6; pointer-events: auto; filter: drop-shadow(0 0 15px rgba(255, 0, 0, 1)); animation: intenseGlitch 4s infinite; }
+        @keyframes intenseGlitch { 0%, 90%, 100% { transform: translate(0, 0); } 92% { transform: translate(-5px, 5px); filter: drop-shadow(5px -5px 0 rgba(0,255,255,0.8)); } 94% { transform: translate(5px, -5px); filter: drop-shadow(-5px 5px 0 rgba(255,0,255,0.8)); } }
+        .terminal-box { width: 100%; max-width: 850px; text-align: center; padding: 30px; background: rgba(10, 0, 0, 0.7); border: 1px solid rgba(255, 0, 60, 0.5); border-radius: 5px; box-shadow: 0 0 40px rgba(255, 0, 0, 0.3); position: relative; overflow: hidden; backdrop-filter: blur(5px); }
+        .decrypt-text { font-family: 'Orbitron', sans-serif; font-size: 2.2rem; color: #fff; text-transform: uppercase; min-height: 90px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+        .decrypt-text span { color: #ff003c; font-weight: 900; font-size: 3rem; text-shadow: 0 0 25px rgba(255, 0, 0, 1); margin-top: 10px; animation: textGlitch 2s infinite; }
+        @keyframes textGlitch { 0%, 95%, 100% { transform: none; } 96% { transform: skewX(15deg); } 98% { transform: skewX(-15deg); } }
+        .live-logs { position: absolute; bottom: 20px; right: 20px; width: 300px; height: 200px; background: rgba(0,0,0,0.5); border-left: 2px solid #ff003c; padding: 10px; font-size: 0.8rem; color: #ff5555; overflow: hidden; z-index: 15; opacity: 0; transition: opacity 2s; }
+        .log-line { margin-bottom: 5px; } .log-success { color: #00ff00; }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-audio" loop preload="auto">
+        <source src="https://files.catbox.moe/nzq1pv.m4a" type="audio/x-m4a">
+        <source src="https://files.catbox.moe/nzq1pv.m4a" type="audio/mpeg">
+    </audio>
+
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+    <canvas id="matrixCanvas"></canvas>
+    <canvas id="networkCanvas"></canvas>
+    <div class="live-logs" id="live-logs"></div>
+
+    <div class="container" id="main-content">
+        <div class="hud-wrapper">
+            <div class="hud-circle hud-1"></div>
+            <div class="hud-circle hud-2"></div>
+            <div class="hud-circle hud-3"></div>
+            <img src="https://i.hizliresim.com/9x1hxd2.png" alt="Logo" class="logo">
+        </div>
+        <div class="terminal-box">
+            <div class="decrypt-text" id="target-text"></div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = () => {
+            const audio = document.getElementById('bg-audio');
+            audio.volume = 0.6;
+            
+            // Ekrana tıklandığında müziği başlat (Tarayıcı engeli için)
+            document.body.addEventListener('click', () => {
+                audio.play().catch(e => console.log("Hata:", e));
+            }, { once: true });
+
+            setTimeout(() => {
+                document.getElementById('main-content').style.opacity = '1';
+                document.getElementById('live-logs').style.opacity = '1';
+                startDecryptionLogic();
+                startFakeLogs();
+            }, 300);
+        };
+
+        // --- MATRIX YAĞMURU ---
+        const mCanvas = document.getElementById('matrixCanvas');
+        const mCtx = mCanvas.getContext('2d');
+        mCanvas.width = window.innerWidth; mCanvas.height = window.innerHeight;
+        const alphabet = 'アァカサタナハマヤャラワABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        const fontSize = 16; const columns = mCanvas.width / fontSize;
+        const rainDrops = []; for (let x = 0; x < columns; x++) rainDrops[x] = 1;
+        function drawMatrix() {
+            mCtx.fillStyle = 'rgba(0, 0, 0, 0.05)'; mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+            mCtx.font = fontSize + 'px monospace';
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                mCtx.fillStyle = Math.random() > 0.95 ? '#ffffff' : '#ff003c';
+                mCtx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+                if (rainDrops[i] * fontSize > mCanvas.height && Math.random() > 0.975) rainDrops[i] = 0;
+                rainDrops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 35);
+
+        // --- LOGIC VE LOGLAR ---
+        const textElement = document.getElementById("target-text");
+        const messages = [{ top: "SİSTEM ELE GEÇİRİLDİ", bottom: "OPERATÖRXHACK" }, { top: "GÜVENLİĞİNİZ BİR İLLÜZYON", bottom: "ANKA RED TEAM" }];
+        let msgIndex = 0;
+        function decryptText(targetStr, isBottom, callback) {
+            let iteration = 0;
+            const interval = setInterval(() => {
+                textElement.innerHTML = isBottom ? textElement.innerHTML.split("<span>")[0] + "<span>" + targetStr.substring(0, Math.ceil(iteration)) + "</span>" : targetStr.substring(0, Math.ceil(iteration)) + "<br><span></span>";
+                if (iteration >= targetStr.length) { clearInterval(interval); if(callback) callback(); }
+                iteration += 0.5;
+            }, 30);
+        }
+        function startDecryptionLogic() {
+            let currentMsg = messages[msgIndex];
+            decryptText(currentMsg.top, false, () => {
+                setTimeout(() => { decryptText(currentMsg.bottom, true, () => {
+                    setTimeout(() => { msgIndex = (msgIndex + 1) % messages.length; startDecryptionLogic(); }, 3000);
+                }); }, 200);
+            });
+        }
+        function startFakeLogs() {
+            const logContainer = document.getElementById('live-logs');
+            const fakeCommands = ["Bypassing WAF...", "SQL Injection Success", "Accessing Root...", "System Overridden"];
+            setInterval(() => {
+                const p = document.createElement('div');
+                p.className = 'log-line'; p.innerHTML = `[+] ${fakeCommands[Math.floor(Math.random()*fakeCommands.length)]} <span class="log-success">OK</span>`;
+                logContainer.appendChild(p);
+                if(logContainer.childElementCount > 6) logContainer.removeChild(logContainer.firstChild);
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
+
